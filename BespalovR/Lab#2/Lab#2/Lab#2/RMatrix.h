@@ -18,7 +18,18 @@ TMatrix<ValType>::TMatrix(const TMatrix<ValType>& mt) : TVector<TVector<ValType>
 
 
 template <class ValType>
-TMatrix<ValType>::TMatrix(const TVector<TVector<ValType>>& mt) : TVector<TVector<ValType>>(mt) {}
+TMatrix<ValType>::TMatrix(const TVector<TVector<ValType>>& mt) : TVector<TVector<ValType>>(mt) {
+    int vecsize = (*this).GetSize();
+    if (vecsize > MAX_MATRIX_SIZE) {
+        throw std::out_of_range("Invalid matrix size");
+    }
+    for (int i = 0; i < vecsize; ++i) {
+        const TVector<ValType>& row = (*this)[i];
+        if (row.GetStartIndex() != i || row.GetSize() != vecsize) {
+            throw std::out_of_range("Source vector does not match triangular matrix structure");
+        }
+    }
+}
 
 
 template <class ValType>

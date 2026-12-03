@@ -5,8 +5,8 @@
 
 template <class ValType>
 TVector<ValType>::TVector(int s, int si) {
-    if (s < 0) {
-        throw std::out_of_range("Vector size must be non-negative");
+    if (s < 0 || s > MAX_VECTOR_SIZE) {
+        throw std::out_of_range("Vector size out of bounds");
     }
     if (si < 0 || si > s) {
         throw std::out_of_range("Invalid start index");
@@ -21,10 +21,7 @@ TVector<ValType>::TVector(int s, int si) {
 
 
 template <class ValType>
-TVector<ValType>::TVector(const TVector<ValType>& v) {
-    Size = v.Size;
-    StartIndex = v.StartIndex;
-    pVector = new ValType[Size];
+TVector<ValType>::TVector(const TVector<ValType>& v):Size(v.Size), StartIndex(v.StartIndex), pVector(new ValType[Size]) {
     for (int i = 0; i < Size; ++i) {
         pVector[i] = v.pVector[i];
     }

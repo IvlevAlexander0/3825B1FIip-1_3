@@ -1,3 +1,4 @@
+#pragma once
 #include "pch.h"
 #include "../Lab#2/RMatrix.h"
 namespace {
