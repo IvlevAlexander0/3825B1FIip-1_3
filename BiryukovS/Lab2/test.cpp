@@ -16,13 +16,13 @@ TEST(TVector, create_and_access) {
 }
 
 TEST(TVector, create_with_start_index) {
-    TVector<int> v(4, 3);
+    TVector<int> v(7, 3);
     v[3] = 100;
     v[6] = 600;
     EXPECT_EQ(v[3], 100);
     EXPECT_EQ(v[6], 600);
     EXPECT_EQ(v.GetStartIndex(), 3);
-    EXPECT_EQ(v.GetSize(), 4);
+    EXPECT_EQ(v.GetSize(), 7);
 }
 
 TEST(TVector, copy_constructor_is_deep) {
@@ -123,11 +123,13 @@ TEST(TVector, empty_vector) {
 }
 
 TEST(TVector, boundary_access) {
-    TVector<int> v(3, 2);
+    TVector<int> v(5, 2);
     v[2] = 1;
     v[4] = 3;
     EXPECT_EQ(v[2], 1);
     EXPECT_EQ(v[4], 3);
+    EXPECT_THROW(v[5], std::out_of_range);
+    EXPECT_THROW(v[1], std::out_of_range);
 }
 
 TEST(TVector, throw_negative_size_or_start_index) {
@@ -174,7 +176,7 @@ TEST(TMatrix, create_zero_matrix) {
     EXPECT_EQ(m.GetSize(), 4);
     EXPECT_EQ(m.GetStartIndex(), 0);
     for (int i = 0; i < 4; ++i) {
-        EXPECT_EQ(m[i].GetSize(), 4 - i);
+        EXPECT_EQ(m[i].GetSize(), 4);
         EXPECT_EQ(m[i].GetStartIndex(), i);
     }
     for (int i = 0; i < 4; ++i) {

@@ -4,7 +4,7 @@
 
 template <class ValType>
 TVector<ValType>::TVector(int s, int si) : Size(s), StartIndex(si), pVector(nullptr) {
-    if (s < 0 || si < 0 || s > MAX_VECTOR_SIZE || si > MAX_VECTOR_SIZE - s) {
+    if (s < 0 || si < 0 || s > MAX_VECTOR_SIZE || si > s) {
         throw std::out_of_range("TVector: invalid size or start index");
     }
     if (Size > 0) {
@@ -32,18 +32,18 @@ TVector<ValType>::~TVector() {
 
 template <class ValType>
 ValType& TVector<ValType>::operator[](int pos) {
-    if (pos < StartIndex || pos >= StartIndex + Size) {
+    if (pos < StartIndex || pos >= Size) {
         throw std::out_of_range("TVector::operator[]: index out of range");
     }
-    return pVector[pos - StartIndex];
+    return pVector[pos];
 }
 
 template <class ValType>
 const ValType& TVector<ValType>::operator[](int pos) const {
-    if (pos < StartIndex || pos >= StartIndex + Size) {
+    if (pos < StartIndex || pos >= Size) {
         throw std::out_of_range("TVector::operator[]: index out of range");
     }
-    return pVector[pos - StartIndex];
+    return pVector[pos];
 }
 
 template <class ValType>
@@ -54,7 +54,7 @@ bool TVector<ValType>::operator==(const TVector& v) const {
     if (StartIndex != v.StartIndex) {
         return false;
     }
-    for (int i = 0; i < Size; ++i) {
+    for (int i = StartIndex; i < Size; ++i) {
         if (pVector[i] != v.pVector[i]) {
             return false;
         }
@@ -89,7 +89,7 @@ TVector<ValType>& TVector<ValType>::operator=(const TVector& v) {
 template <class ValType>
 TVector<ValType> TVector<ValType>::operator+(const ValType& val) const {
     TVector result(Size, StartIndex);
-    for (int i = 0; i < Size; ++i) {
+    for (int i = StartIndex; i < Size; ++i) {
         result.pVector[i] = pVector[i] + val;
     }
     return result;
@@ -98,7 +98,7 @@ TVector<ValType> TVector<ValType>::operator+(const ValType& val) const {
 template <class ValType>
 TVector<ValType> TVector<ValType>::operator-(const ValType& val) const {
     TVector result(Size, StartIndex);
-    for (int i = 0; i < Size; ++i) {
+    for (int i = StartIndex; i < Size; ++i) {
         result.pVector[i] = pVector[i] - val;
     }
     return result;
@@ -107,7 +107,7 @@ TVector<ValType> TVector<ValType>::operator-(const ValType& val) const {
 template <class ValType>
 TVector<ValType> TVector<ValType>::operator*(const ValType& val) const {
     TVector result(Size, StartIndex);
-    for (int i = 0; i < Size; ++i) {
+    for (int i = StartIndexz; i < Size; ++i) {
         result.pVector[i] = pVector[i] * val;
     }
     return result;
@@ -119,7 +119,7 @@ TVector<ValType> TVector<ValType>::operator+(const TVector& v) const {
         throw std::invalid_argument("TVector::operator+: incompatible operands");
     }
     TVector result(Size, StartIndex);
-    for (int i = 0; i < Size; ++i) {
+    for (int i = StartIndex; i < Size; ++i) {
         result.pVector[i] = pVector[i] + v.pVector[i];
     }
     return result;
@@ -131,7 +131,7 @@ TVector<ValType> TVector<ValType>::operator-(const TVector& v) const {
         throw std::invalid_argument("TVector::operator-: incompatible operands");
     }
     TVector result(Size, StartIndex);
-    for (int i = 0; i < Size; ++i) {
+    for (int i = StartIndex; i < Size; ++i) {
         result.pVector[i] = pVector[i] - v.pVector[i];
     }
     return result;
@@ -143,7 +143,7 @@ ValType TVector<ValType>::operator*(const TVector& v) const {
         throw std::invalid_argument("TVector::operator*: incompatible operands");
     }
     ValType sum = ValType{};
-    for (int i = 0; i < Size; ++i) {
+    for (int i = StartIndex; i < Size; ++i) {
         sum = sum + pVector[i] * v.pVector[i];
     }
     return sum;
