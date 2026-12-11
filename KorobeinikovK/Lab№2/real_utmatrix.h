@@ -1,5 +1,5 @@
 #pragma once
-#include "C:\includes\Lab2\utmatrix.h"
+#include "C:/../includes/Lab2/utmatrix.h"
 #include <stdexcept>
 
 template <class ValType>
@@ -164,7 +164,13 @@ TMatrix<ValType>::TMatrix(int s) :TVector<TVector<ValType>>(s) {
 	}
 }
 template <class ValType>
-TMatrix<ValType>::TMatrix(const TMatrix& mt) : TVector<TVector<ValType>>(mt) {}
+TMatrix<ValType>::TMatrix(const TMatrix& mt) : TVector<TVector<ValType>>(mt) {
+	for (int i = 0; i < this->Size; ++i) {
+		if (this->pVector[i].GetSize() != this->Size - i || this->pVector[i].GetStartIndex() != i) {
+			throw std::invalid_argument("Invalid data for matrix!");
+		}
+	}
+}
 template <class ValType>
 TMatrix<ValType>::TMatrix(const TVector<TVector<ValType>>& mt) : TVector<TVector<ValType>>(mt) {}
 template <class ValType>
@@ -189,10 +195,8 @@ bool TMatrix<ValType>::operator!=(const TMatrix& mt) const {
 template <class ValType>
 TMatrix<ValType>& TMatrix<ValType>::operator=(const TMatrix<ValType>& mt) {
 	if (this != &mt) {
-		if (this->Size != mt.Size) {
-			throw std::invalid_argument("Different matrix sizes!");
-		}
 		delete[] this->pVector;
+		this->Size = mt.Size;
 		this->StartIndex = mt.StartIndex;
 		if (this->Size > 0) {
 			this->pVector = new TVector<ValType>[this->Size];

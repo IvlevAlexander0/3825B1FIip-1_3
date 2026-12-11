@@ -1,8 +1,6 @@
 #include "pch.h"
-#include "real_utmatrix.h"
 #include <stdexcept>
-
-
+#include "../Sem3/real_utmatrix.h"
 template <typename T>
 void RandVector(TVector<T>& v) {
 	for (size_t i = v.GetStartIndex(); i < v.GetStartIndex() + v.GetSize(); ++i) {
@@ -245,4 +243,11 @@ TEST(MatrixTest, InvariantsTest) {
 	EXPECT_TRUE((m1 + m2) == (m2 + m1));
 	EXPECT_TRUE(((m1 + m2) + m3) == (m1 + (m2 + m3)));
 	EXPECT_TRUE(((m1 + m2) - m2) == m1);
+}
+TEST(MatrixTest, TransConstructorTest) {
+	TMatrix<int> mt(500);
+	RandMatrix(mt);
+	TVector<TVector<int>> rows = mt;
+	TMatrix<int> copy(rows);
+	EXPECT_TRUE(copy == mt);
 }
