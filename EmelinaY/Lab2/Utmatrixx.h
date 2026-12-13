@@ -168,7 +168,8 @@ ValType TVector<ValType>::operator*(const TVector& v) const {
 }
 
 template <class ValType>
-TMatrix<ValType>::TMatrix(int s) : ValidateMatrixSize(s), TVector<TVector<ValType>>(s) {
+TMatrix<ValType>::TMatrix(int s) : TVector<TVector<ValType>>(s) {
+    ValidateMatrixSize(s);
     for (int i = 0; i < this->GetSize(); ++i) {
         this->pVector[i] = TVector<ValType>(this->GetSize() - i, i);
     }
