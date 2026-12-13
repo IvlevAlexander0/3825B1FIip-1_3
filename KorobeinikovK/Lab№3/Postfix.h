@@ -211,7 +211,8 @@ public:
 			}
 			else if (ch == '(' || ch == ')') {
 				if (ch == '(' && !lexems.empty()) {
-					if (lexems.back().type == LexemType::Const || lexems.back().type == LexemType::Var) {
+					if (lexems.back().type == LexemType::Const || lexems.back().type == LexemType::Var ||
+						(lexems.back().type == LexemType::SpecCh && lexems.back().val == ")")) {
 						throw std::invalid_argument("Missing operator before '(' at index: " + std::to_string(i));
 					}
 				}
@@ -305,7 +306,7 @@ public:
 					stack.Push(-x);
 				}
 				else {
-					if (stack.GetSize() < 2) {
+					if (stack.GetElemCount() < 2) {
 						throw std::invalid_argument("Not enough operands for operator - " + cur.val);
 					}
 					double b = stack.Top();
