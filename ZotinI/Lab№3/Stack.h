@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iostream>
 #include <stdexcept>
 
 template <typename t>
@@ -19,9 +18,9 @@ public:
 		memsize = size;
 		datacount = 0;
 		ind = -1;
-		pmem = new t[memsize];
+		pmem = new t[memsize]();
 		if (pmem == nullptr) {
-			memsize = 0;
+			throw std::bad_alloc();
 		}
 	}
 
@@ -30,12 +29,9 @@ public:
 		datacount = other.datacount;
 		ind = other.ind;
 
-		pmem = new t[memsize];
+		pmem = new t[memsize]();
 		if (pmem == nullptr) {
-			memsize = 0;
-			datacount = 0;
-			ind = -1;
-			std::cerr << "Memory allocation error";
+			throw std::bad_alloc();
 		}
 		for (size_t i = 0; i < datacount; ++i) {
 			pmem[i] = other.pmem[i];
@@ -48,10 +44,9 @@ public:
 			datacount = other.datacount;
 			ind = other.ind;
 
-			t* nmem = new t[memsize];
+			t* nmem = new t[memsize]();
 			if (nmem == nullptr) {
-				std::cerr << "Memory allocation error";
-				return *this;
+				throw std::bad_alloc();
 			}
 			for (size_t i = 0; i < datacount; ++i) {
 				nmem[i] = other.pmem[i];
@@ -78,10 +73,9 @@ public:
 	void push(const t& val) {
 		if (full()) {
 			memsize *= 2;
-			t* nmem = new t[memsize];
+			t* nmem = new t[memsize]();
 			if (nmem == nullptr) {
-				std::cerr << "Memory allocation error";
-				return;
+				throw std::bad_alloc();
 			}
 			for (size_t i = 0; i < datacount; ++i) {
 				nmem[i] = pmem[i];
