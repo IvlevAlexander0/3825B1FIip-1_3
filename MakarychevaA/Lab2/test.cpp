@@ -282,3 +282,12 @@ TEST(TMatrix, ConversionRejectsInvalidStartIndex)
 
     EXPECT_THROW(TMatrix<int> m(vv), std::invalid_argument);
 }
+
+TEST(TMatrix, ConversionRejectsInvalidRowSize)
+{
+    TVector<TVector<int>> vv(2, 0);
+    vv[0] = TVector<int>(2, 0);   
+    vv[1] = TVector<int>(3, 1);  
+
+    EXPECT_THROW(TMatrix<int> m(vv), std::invalid_argument);
+}
