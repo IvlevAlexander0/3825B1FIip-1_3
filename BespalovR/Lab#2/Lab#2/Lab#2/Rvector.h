@@ -13,16 +13,16 @@ TVector<ValType>::TVector(int s, int si) {
     }
     Size = s;
     StartIndex = si;
-    pVector = new ValType[Size];
-    for (int i = 0; i < Size; ++i) {
+    pVector = new ValType[Size - StartIndex];
+    for (int i = 0; i < Size - StartIndex; ++i) {
         pVector[i] = ValType{};
     }
 }
 
 
 template <class ValType>
-TVector<ValType>::TVector(const TVector<ValType>& v):Size(v.Size), StartIndex(v.StartIndex), pVector(new ValType[Size]) {
-    for (int i = 0; i < Size; ++i) {
+TVector<ValType>::TVector(const TVector<ValType>& v):Size(v.Size), StartIndex(v.StartIndex), pVector(new ValType[v.Size - v.StartIndex]) {
+    for (int i = 0; i < Size - StartIndex; ++i) {
         pVector[i] = v.pVector[i];
     }
 }
@@ -58,7 +58,7 @@ bool TVector<ValType>::operator==(const TVector<ValType>& v) const {
     if (Size != v.Size || StartIndex != v.StartIndex) {
         return false;
     }
-    for (int i = 0; i < Size; ++i) {
+    for (int i = 0; i < Size - StartIndex; ++i) {
         if (pVector[i] != v.pVector[i]) {
             return false;
         }
@@ -76,8 +76,8 @@ TVector<ValType>& TVector<ValType>::operator=(const TVector<ValType>& v) {
     if (this == &v) {
         return *this;
     }
-    ValType* newvec = new ValType[v.Size];
-    for (int i = 0; i < v.Size; ++i) {
+    ValType* newvec = new ValType[v.Size - v.StartIndex];
+    for (int i = 0; i < v.Size - v.StartIndex; ++i) {
         newvec[i] = v.pVector[i];
     }
     delete[] pVector;
@@ -124,7 +124,7 @@ TVector<ValType> TVector<ValType>::operator+(const TVector<ValType>& v) const {
         throw std::invalid_argument("Vectors must have the same size and start index");
     }
     TVector<ValType> result(Size, StartIndex);
-    for (int i = 0; i < Size; ++i) {
+    for (int i = 0; i < Size - StartIndex; ++i) {
         result.pVector[i] = pVector[i] + v.pVector[i];
     }
     return result;
@@ -137,7 +137,7 @@ TVector<ValType> TVector<ValType>::operator-(const TVector<ValType>& v) const {
         throw std::invalid_argument("Vectors must have the same size and start index");
     }
     TVector<ValType> result(Size, StartIndex);
-    for (int i = 0; i < Size; ++i) {
+    for (int i = 0; i < Size - StartIndex; ++i) {
         result.pVector[i] = pVector[i] - v.pVector[i];
     }
     return result;
@@ -150,7 +150,7 @@ ValType TVector<ValType>::operator*(const TVector<ValType>& v) const {
         throw std::invalid_argument("Vectors must have the same size and start index");
     }
     ValType result = ValType{};
-    for (int i = 0; i < Size; ++i) {
+    for (int i = 0; i < Size - StartIndex; ++i) {
         result += pVector[i] * v.pVector[i];
     }
     return result;
