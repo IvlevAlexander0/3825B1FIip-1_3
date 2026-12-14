@@ -278,7 +278,7 @@ TEST(TMatrix, ConversionRejectsInvalidStartIndex)
 {
     TVector<TVector<int>> vv(2, 0);
     vv[0] = TVector<int>(2, 0);
-    vv[1] = TVector<int>(2, 0);   
+    vv[1] = TVector<int>(2, 0);
 
     EXPECT_THROW(TMatrix<int> m(vv), std::invalid_argument);
 }

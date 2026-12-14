@@ -1,12 +1,22 @@
 #pragma once
 #include "utmatrix.h"
 #include <stdexcept>
+#include <new>
 
 inline int checkMatrixSize(int s)
 {
     if (s < 0 || s > MAX_MATRIX_SIZE)
         throw std::invalid_argument("TMatrix: invalid size");
     return s;
+}
+
+template <class T>
+T* allocateArray(int count)
+{
+    T* p = new(std::nothrow) T[count > 0 ? count : 1]();
+    if (p == nullptr)
+        throw std::bad_alloc();
+    return p;
 }
 
 //TVector
@@ -21,7 +31,9 @@ TVector<ValType>::TVector(int s, int si)
 
     Size = s;
     StartIndex = si;
-    pVector = new ValType[Size > 0 ? Size : 1]();
+
+    int count = Size - StartIndex;
+    pVector = allocateArray<ValType>(count);
 }
 
 template <class ValType>
@@ -29,8 +41,9 @@ TVector<ValType>::TVector(const TVector& v)
 {
     Size = v.Size;
     StartIndex = v.StartIndex;
-    pVector = new ValType[Size > 0 ? Size : 1]();
-    for (int i = 0; i < Size; ++i)
+    int count = Size - StartIndex;
+    pVector = allocateArray<ValType>(count);
+    for (int i = 0; i < count; ++i)
         pVector[i] = v.pVector[i];
 }
 
@@ -45,7 +58,7 @@ ValType& TVector<ValType>::operator[](int pos)
 {
     if (pos < StartIndex || pos >= Size)
         throw std::out_of_range("TVector: index out of range");
-    return pVector[pos];
+    return pVector[pos - StartIndex];
 }
 
 template <class ValType>
@@ -53,7 +66,7 @@ const ValType& TVector<ValType>::operator[](int pos) const
 {
     if (pos < StartIndex || pos >= Size)
         throw std::out_of_range("TVector: index out of range");
-    return pVector[pos];
+    return pVector[pos - StartIndex];
 }
 
 template <class ValType>
@@ -62,7 +75,8 @@ bool TVector<ValType>::operator==(const TVector& v) const
     if (Size != v.Size || StartIndex != v.StartIndex)
         return false;
 
-    for (int i = StartIndex; i < Size; ++i)
+    int count = Size - StartIndex;
+    for (int i = 0; i < count; ++i)
         if (pVector[i] != v.pVector[i])
             return false;
     return true;
@@ -80,15 +94,20 @@ TVector<ValType>& TVector<ValType>::operator=(const TVector& v)
     if (this == &v)
         return *this;
 
-    if (Size != v.Size)
+    int newCount = v.Size - v.StartIndex;
+    int oldCount = Size - StartIndex;
+
+    if (newCount != oldCount)
     {
+        ValType* newBuf = allocateArray<ValType>(newCount);
         delete[] pVector;
-        Size = v.Size;
-        pVector = new ValType[Size > 0 ? Size : 1]();
+        pVector = newBuf;
     }
+
+    Size = v.Size;
     StartIndex = v.StartIndex;
-    for (int i = 0; i < Size; ++i)
-        pVector[i] = (i >= StartIndex) ? v.pVector[i] : ValType{};
+    for (int i = 0; i < newCount; ++i)
+        pVector[i] = v.pVector[i];
     return *this;
 }
 
@@ -96,7 +115,8 @@ template <class ValType>
 TVector<ValType> TVector<ValType>::operator+(const ValType& val) const
 {
     TVector res(*this);
-    for (int i = StartIndex; i < Size; ++i)
+    int count = Size - StartIndex;
+    for (int i = 0; i < count; ++i)
         res.pVector[i] += val;
     return res;
 }
@@ -105,7 +125,8 @@ template <class ValType>
 TVector<ValType> TVector<ValType>::operator-(const ValType& val) const
 {
     TVector res(*this);
-    for (int i = StartIndex; i < Size; ++i)
+    int count = Size - StartIndex;
+    for (int i = 0; i < count; ++i)
         res.pVector[i] -= val;
     return res;
 }
@@ -114,7 +135,8 @@ template <class ValType>
 TVector<ValType> TVector<ValType>::operator*(const ValType& val) const
 {
     TVector res(*this);
-    for (int i = StartIndex; i < Size; ++i)
+    int count = Size - StartIndex;
+    for (int i = 0; i < count; ++i)
         res.pVector[i] *= val;
     return res;
 }
@@ -126,7 +148,8 @@ TVector<ValType> TVector<ValType>::operator+(const TVector& v) const
         throw std::invalid_argument("TVector: size/startIndex mismatch");
 
     TVector res(*this);
-    for (int i = StartIndex; i < Size; ++i)
+    int count = Size - StartIndex;
+    for (int i = 0; i < count; ++i)
         res.pVector[i] += v.pVector[i];
     return res;
 }
@@ -138,7 +161,8 @@ TVector<ValType> TVector<ValType>::operator-(const TVector& v) const
         throw std::invalid_argument("TVector: size/startIndex mismatch");
 
     TVector res(*this);
-    for (int i = StartIndex; i < Size; ++i)
+    int count = Size - StartIndex;
+    for (int i = 0; i < count; ++i)
         res.pVector[i] -= v.pVector[i];
     return res;
 }
@@ -150,7 +174,8 @@ ValType TVector<ValType>::operator*(const TVector& v) const
         throw std::invalid_argument("TVector: size/startIndex mismatch");
 
     ValType sum = ValType{};
-    for (int i = StartIndex; i < Size; ++i)
+    int count = Size - StartIndex;
+    for (int i = 0; i < count; ++i)
         sum += pVector[i] * v.pVector[i];
     return sum;
 }
@@ -177,8 +202,18 @@ template <class ValType>
 TMatrix<ValType>::TMatrix(const TVector<TVector<ValType>>& mt)
     : TVector<TVector<ValType>>(mt)
 {
-    for (int i = 0; i < this->Size; ++i)
+    int n = this->Size;
+
+    if (n < 0 || n > MAX_MATRIX_SIZE)
+        throw std::invalid_argument("TMatrix: invalid matrix size");
+
+    if (this->StartIndex != 0)
+        throw std::invalid_argument("TMatrix: matrix start index must be 0");
+
+    for (int i = 0; i < n; ++i)
     {
+        if (this->pVector[i].GetSize() != n)
+            throw std::invalid_argument("TMatrix: row size must equal matrix size");
         if (this->pVector[i].GetStartIndex() != i)
             throw std::invalid_argument("TMatrix: row start index must equal row number");
     }
