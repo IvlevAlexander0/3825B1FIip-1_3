@@ -206,21 +206,22 @@ TEST(PostfixTestParse, TestTwiceOp) {
 	EXPECT_THROW(str.Parse(), std::invalid_argument);
 }
 TEST(PostfixTestParse, TestFunc) {
-	TPostfix str1("cos");
-	TPostfix str2("cOs");
-	TPostfix str3("COS");
+	TPostfix str1("cos(0)");
+	TPostfix str2("cOs(0)");
+	TPostfix str3("COS(0)");
 	func_test(str1);
 	func_test(str2);
 	func_test(str3);
 }
 TEST(PostfixTestParse, TestSpecCh) {
-	TPostfix str("()");
+	TPostfix str("(1)");
 	str.Parse();
 	auto lexems = str.GetLexems();
 	EXPECT_EQ(lexems[0].type, LexemType::SpecCh);
 	EXPECT_EQ(lexems[0].val, "(");
-	EXPECT_EQ(lexems[1].type, LexemType::SpecCh);
-	EXPECT_EQ(lexems[1].val, ")");
+	EXPECT_EQ(lexems[1].type, LexemType::Const);
+	EXPECT_EQ(lexems[2].type, LexemType::SpecCh);
+	EXPECT_EQ(lexems[2].val, ")");
 }
 TEST(PostfixTestParse, TestUnknowCh) {
 	TPostfix str("Q@S");
@@ -234,17 +235,17 @@ TEST(PostfixTestParse, NOPTest) {
 TEST(PostfixTestRevPolish, BasicTest) {
 	TPostfix str("11.2 + A * var");
 	reverse_polish(str);
-	EXPECT_EQ(str.GetPostfix(), "11.2Avar*+");
+	EXPECT_EQ(str.GetPostfix(), "11.2 A var * +");
 }
 TEST(PostfixTestRevPolish, UnaryMinusTest) {
 	TPostfix str("x*(-10)");
 	reverse_polish(str);
-	EXPECT_EQ(str.GetPostfix(), "x10~*");
+	EXPECT_EQ(str.GetPostfix(), "x 10 ~ *");
 }
 TEST(PostfixTestRevPolish, UnaryMinusTest2) {
 	TPostfix str("x*-10");
 	reverse_polish(str);
-	EXPECT_EQ(str.GetPostfix(), "x10~*");
+	EXPECT_EQ(str.GetPostfix(), "x 10 ~ *");
 }
 TEST(PostfixTestRevPolish, OpenParTest) {
 	TPostfix str("a*(b-(c/2)");
@@ -257,18 +258,17 @@ TEST(PostfixTestRevPolish, CloseParTest) {
 TEST(PostfixTestRevPolish, FuncTest) {
 	TPostfix str("cos(x)");
 	reverse_polish(str);
-	EXPECT_EQ(str.GetPostfix(), "xcos");
+	EXPECT_EQ(str.GetPostfix(), "x cos");
 }
 TEST(PostfixTestRevPolish, TestTwiceOp) {
 	TPostfix str("A+*b");
 	EXPECT_THROW(reverse_polish(str), std::invalid_argument);
 }
-
-TEST(PostfixTestCalculate, EmptyTest) {
+TEST(PostfixTestRevPolish, EmptyTest) {
 	TPostfix str("");
-	reverse_polish(str);
-	EXPECT_THROW(str.Calculate(), std::invalid_argument);
+	EXPECT_THROW(reverse_polish(str), std::invalid_argument);
 }
+
 TEST(PostfixTestCalculate, ConstTest) {
 	TPostfix str("(12 + 2.5 *4)/2");
 	reverse_polish(str);

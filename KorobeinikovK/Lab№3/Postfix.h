@@ -109,6 +109,7 @@ public:
 	void Parse() {
 		lexems.clear();
 		size_t i = 0;
+		bool Operand = true;
 		while (i < infix.length()) {
 			char ch = infix[i];
 			if (ch == ' ' || ch == '\n' || ch == '\t') {
@@ -116,6 +117,9 @@ public:
 				continue;
 			}
 			if ((ch >= '0' && ch <= '9') || ch == '.') {
+				if (!Operand) {
+					throw std::invalid_argument("Missing operator before number! Index: " + std::to_string(i));
+				}
 				double val = 0.0;
 				std::string NumStr = "";
 				bool hasDot = false;
@@ -149,9 +153,13 @@ public:
 					throw std::invalid_argument("constant in front of a variable! Index: " + std::to_string(i));
 				}
 				lexems.push_back(Lexem(LexemType::Const, NumStr, val));
+				Operand = false;
 				continue;
 			}
 			else if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
+				if (!Operand) {
+					throw std::invalid_argument("Missing operator before variable! Index: " + std::to_string(i));
+				}
 				std::string var = "";
 				while (i < infix.length() && ((infix[i] >= 'a' && infix[i] <= 'z') || (infix[i] >= 'A' && infix[i] <= 'Z'))) {
 					var += infix[i];
@@ -165,9 +173,17 @@ public:
 				}
 				if (func == "cos") {
 					lexems.push_back(Lexem(LexemType::Func, func, 0.0, 4));
+					size_t j = i;
+					while (j < infix.length() && (infix[j] == ' ' || infix[j] == '\t')) {
+						j++;
+					}
+					if (j >= infix.length() || infix[j] != '(') {
+						throw std::invalid_argument("Function 'cos' must be followed by '(' at index: " + std::to_string(i));
+					}
 				}
 				else {
 					lexems.push_back(Lexem(LexemType::Var, var));
+					Operand = false;
 				}
 				if (i < infix.length() && ((infix[i] >= '0' && infix[i] <= '9'))) {
 					throw std::invalid_argument("constant after a variable! Index: " + std::to_string(i));
@@ -184,17 +200,8 @@ public:
 				}
 				if (ch == '-') {
 					bool isUnary = false;
-					if (lexems.empty()) {
+					if (Operand) {
 						isUnary = true;
-					}
-					else {
-						LexemType Type = lexems.back().type;
-						if (Type == LexemType::Op) {
-							isUnary = true;
-						}
-						else if (Type == LexemType::SpecCh && lexems.back().val == "(") {
-							isUnary = true;
-						}
 					}
 					if (isUnary) {
 						lexems.push_back(Lexem(LexemType::Op, "~", 0.0, 3));
@@ -202,27 +209,50 @@ public:
 						continue;
 					}
 				}
+				if (Operand) {
+					throw std::invalid_argument("Unknown operator! Index: " + std::to_string(i));
+				}
 				if (!lexems.empty() && lexems.back().type == LexemType::Op) {
 					throw std::invalid_argument("Two operators in a row! Index: " + std::to_string(i));
 				}
 				lexems.push_back(Lexem(LexemType::Op, std::string(1, ch), 0.0, priority));
+				Operand = true;
 				i++;
 				continue;
 			}
 			else if (ch == '(' || ch == ')') {
-				if (ch == '(' && !lexems.empty()) {
-					if (lexems.back().type == LexemType::Const || lexems.back().type == LexemType::Var ||
-						(lexems.back().type == LexemType::SpecCh && lexems.back().val == ")")) {
+				if (ch == '(') {
+					if (!Operand) {
 						throw std::invalid_argument("Missing operator before '(' at index: " + std::to_string(i));
 					}
+					if (!lexems.empty()) {
+						if (lexems.back().type == LexemType::Const || lexems.back().type == LexemType::Var ||
+							(lexems.back().type == LexemType::SpecCh && lexems.back().val == ")")) {
+							throw std::invalid_argument("Missing operator before '(' at index: " + std::to_string(i));
+						}
+					}
+					lexems.push_back(Lexem(LexemType::SpecCh, "("));
 				}
-				lexems.push_back(Lexem(LexemType::SpecCh, std::string(1, ch)));
+				else {
+					if (Operand) {
+						throw std::invalid_argument("Empty brackets or missing operand before ')' at index: " + std::to_string(i));
+					}
+					lexems.push_back(Lexem(LexemType::SpecCh, ")"));
+					Operand = false;
+				}
 				i++;
 				continue;
 			}
+
 			else {
 				throw std::invalid_argument("Unknown character - '" + std::string(1, ch) + "'! Index: " + std::to_string(i));
 			}
+		}
+		if (Operand && !lexems.empty()) {
+			throw std::invalid_argument("Expression ends with operator or incomplete expression");
+		}
+		if (lexems.empty()) {
+			throw std::invalid_argument("Empty expression");
 		}
 	}
 	void RevPolish() {
@@ -244,7 +274,7 @@ public:
 					postfix.push_back(stack.Top());
 					stack.Pop();
 				}
-				if (!stack.Empty() && stack.Top().val == "(") {
+				if (!stack.Empty()) {
 					stack.Pop();
 				}
 				else {
@@ -293,6 +323,9 @@ public:
 				stack.Push(cur.num);
 			}
 			else if (cur.type == LexemType::Func) {
+				if (stack.Empty()) {
+					throw std::invalid_argument("Not enough operands for " + cur.val);
+				}
 				double x = stack.Top();
 				stack.Pop();
 				if (cur.val == "cos") {
@@ -301,6 +334,9 @@ public:
 			}
 			else if (cur.type == LexemType::Op) {
 				if (cur.val == "~") {
+					if (stack.Empty()) {
+						throw std::invalid_argument("Not enough operands for unary minus");
+					}
 					double x = stack.Top();
 					stack.Pop();
 					stack.Push(-x);
@@ -342,6 +378,9 @@ public:
 	std::string GetPostfix() const {
 		std::string revPolish = "";
 		for (size_t i = 0; i < postfix.size(); ++i) {
+			if (i > 0) {
+				revPolish += " ";
+			}
 			revPolish += postfix[i].val;
 		}
 		return revPolish;
