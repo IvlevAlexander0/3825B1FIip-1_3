@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <new>
 
 const int MAX_VECTOR_SIZE = 100000000;
 const int MAX_MATRIX_SIZE = 10000;
@@ -41,7 +42,7 @@ public:
         int size = v.GetSize();
         int startIndex = v.GetStartIndex();
         TVector tmp(size, startIndex);
-        for (int i = startIndex; i < size; ++i) {
+        for (int i = 0; i < v.GetStartIndex() + v.GetSize(); ++i) {
             in >> tmp[i];
         }
 
@@ -52,7 +53,7 @@ public:
     }
 
     friend std::ostream& operator<<(std::ostream& out, const TVector& v) {
-        for (int i = 0; i < v.GetSize(); ++i) {
+        for (int i = 0; i < v.GetStartIndex() + v.GetSize(); ++i) {
             if (i > 0) {
                 out << ' ';
             }
@@ -111,7 +112,12 @@ TVector<ValType>::TVector(int s, int si) {
     if (s < 0 || s > MAX_VECTOR_SIZE) throw std::invalid_argument("Invalid size");
     Size = s;
     StartIndex = si;
-    pVector = new ValType[Size];
+
+    pVector = new (std::nothrow) ValType[Size];
+    if (Size > 0 && pVector == nullptr) {
+        throw std::bad_alloc();
+    }
+
     for (int i = 0; i < Size; ++i) {
         pVector[i] = ValType(0);
     }
@@ -121,7 +127,12 @@ template <class ValType>
 TVector<ValType>::TVector(const TVector& v) {
     Size = v.Size;
     StartIndex = v.StartIndex;
-    pVector = new ValType[Size];
+
+    pVector = new (std::nothrow) ValType[Size];
+    if (Size > 0 && pVector == nullptr) {
+        throw std::bad_alloc();
+    }
+
     for (int i = 0; i < Size; ++i) {
         pVector[i] = v.pVector[i];
     }
@@ -165,18 +176,29 @@ bool TVector<ValType>::operator!=(const TVector& v) const {
 template <class ValType>
 TVector<ValType>& TVector<ValType>::operator=(const TVector& v) {
     if (this == &v) return *this;
+
+    ValType* newPtr = pVector;
+
+    if (Size != v.Size) {
+        newPtr = new (std::nothrow) ValType[v.Size];
+        if (v.Size > 0 && newPtr == nullptr) {
+            throw std::bad_alloc();
+        }
+    }
+
+    for (int i = 0; i < v.Size; ++i) {
+        newPtr[i] = v.pVector[i];
+    }
+
     if (Size != v.Size) {
         delete[] pVector;
+        pVector = newPtr;
         Size = v.Size;
-        pVector = new ValType[Size];
     }
+
     StartIndex = v.StartIndex;
-    for (int i = 0; i < Size; ++i) {
-        pVector[i] = v.pVector[i];
-    }
     return *this;
 }
-
 template <class ValType>
 TVector<ValType> TVector<ValType>::operator+(const ValType& val) const {
     TVector res(*this);
@@ -240,8 +262,19 @@ template <class ValType>
 TMatrix<ValType>::TMatrix(const TMatrix& mt) : TVector<TVector<ValType>>(mt) {}
 
 template <class ValType>
-TMatrix<ValType>::TMatrix(const TVector<TVector<ValType>>& mt) : TVector<TVector<ValType>>(mt) {
-    if (mt.GetSize() > MAX_MATRIX_SIZE) throw std::invalid_argument("Invalid size");
+TMatrix<ValType>::TMatrix(const TVector<TVector<ValType>>& mt)
+    : TVector<TVector<ValType>>(mt) {
+    int s = mt.GetSize();
+
+    if (mt.GetStartIndex() != 0 || s < 0 || s > MAX_MATRIX_SIZE) {
+        throw std::invalid_argument("Invalid matrix size or start index");
+    }
+
+    for (int i = 0; i < s; ++i) {
+        if (mt[i].GetStartIndex() != i || mt[i].GetSize() != s - i) {
+            throw std::invalid_argument("Invalid triangular matrix structure");
+        }
+    }
 }
 
 template <class ValType>

@@ -129,3 +129,98 @@ TEST(TMatrixTest, StartIndexCoverage) {
     EXPECT_EQ(m[2].GetStartIndex(), 2);
     EXPECT_EQ(m[3].GetStartIndex(), 3);
 }
+
+TEST(TVectorTest, SelfAssign) {
+    TVector<int> a(3);
+    a[0] = 7;
+    a = a;
+    EXPECT_EQ(a[0], 7);
+    EXPECT_EQ(a.GetSize(), 3);
+}
+
+TEST(TVectorTest, SubtractionException) {
+    TVector<int> a(2), b(3);
+    EXPECT_THROW(a - b, std::invalid_argument);
+}
+
+TEST(TMatrixTest, EqualityAndNotEqual) {
+    TMatrix<int> a(2), b(2);
+    EXPECT_TRUE(a == b);
+    a[0][0] = 5;
+    EXPECT_TRUE(a != b);
+}
+
+TEST(TMatrixTest, SelfAssign) {
+    TMatrix<int> a(2);
+    a[0][0] = 7;
+    a = a;
+    EXPECT_EQ(a[0][0], 7);
+}
+
+TEST(TMatrixTest, AssignDifferentSize) {
+    TMatrix<int> a(2), b(3);
+    b[0][0] = 10;
+    a = b;
+    EXPECT_EQ(a.GetSize(), 3);
+    EXPECT_EQ(a[0][0], 10);
+}
+
+TEST(TMatrixTest, ConstructorInvalidSize) {
+    EXPECT_THROW(TMatrix<int> m(-1), std::invalid_argument);
+    EXPECT_THROW(TMatrix<int> m(MAX_MATRIX_SIZE + 1), std::invalid_argument);
+}
+
+TEST(TMatrixTest, ConversionConstructorValid) {
+    TVector<TVector<int>> rows(3);
+    rows[0] = TVector<int>(3, 0);
+    rows[1] = TVector<int>(2, 1);
+    rows[2] = TVector<int>(1, 2);
+
+    rows[0][0] = 1; rows[0][1] = 2; rows[0][2] = 3;
+    rows[1][1] = 4; rows[1][2] = 5;
+    rows[2][2] = 6;
+
+    TMatrix<int> m(rows);
+
+    EXPECT_EQ(m.GetSize(), 3);
+    EXPECT_EQ(m[0][2], 3);
+    EXPECT_EQ(m[1][1], 4);
+    EXPECT_EQ(m[2][2], 6);
+}
+
+TEST(TMatrixTest, ConversionConstructorInvalid) {
+    TVector<TVector<int>> bad1(3);
+    EXPECT_THROW(TMatrix<int> m(bad1), std::invalid_argument);
+
+    TVector<TVector<int>> bad2(2);
+    bad2[0] = TVector<int>(2, 0);
+    bad2[1] = TVector<int>(2, 1);
+    EXPECT_THROW(TMatrix<int> m(bad2), std::invalid_argument);
+
+    TVector<TVector<int>> bad3(2);
+    bad3[0] = TVector<int>(2, 0);
+    bad3[1] = TVector<int>(1, 0);
+    EXPECT_THROW(TMatrix<int> m(bad3), std::invalid_argument);
+
+    TVector<TVector<int>> bad4(2, 1);
+    bad4[1] = TVector<int>(2, 0);
+    bad4[2] = TVector<int>(1, 1);
+    EXPECT_THROW(TMatrix<int> m(bad4), std::invalid_argument);
+}
+
+TEST(TMatrixTest, IOOperator) {
+    TMatrix<int> m(3);
+    std::stringstream in("1 2 3 4 5 6");
+    in >> m;
+
+    EXPECT_EQ(m[0][0], 1);
+    EXPECT_EQ(m[0][1], 2);
+    EXPECT_EQ(m[0][2], 3);
+    EXPECT_EQ(m[1][1], 4);
+    EXPECT_EQ(m[1][2], 5);
+    EXPECT_EQ(m[2][2], 6);
+
+    std::stringstream out;
+    out << m;
+    EXPECT_EQ(out.str(), "1 2 3\n0 4 5\n0 0 6");
+}

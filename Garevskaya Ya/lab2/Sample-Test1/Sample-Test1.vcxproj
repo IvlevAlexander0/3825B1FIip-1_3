@@ -42,7 +42,7 @@
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\includes\Lab2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\Garevskaya Ya\lab2;C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\includes\Lab2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -58,7 +58,7 @@
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\includes\Lab2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\Garevskaya Ya\lab2;C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\includes\Lab2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -73,7 +73,7 @@
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
-      <AdditionalIncludeDirectories>C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\includes\Lab2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\Garevskaya Ya\lab2;C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\includes\Lab2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -90,7 +90,7 @@
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
-      <AdditionalIncludeDirectories>C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\includes\Lab2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\Garevskaya Ya\lab2;C:\Users\Ярослава\Desktop\Новая папка\3825B1FIip-1_3\3825B1FIip-1_3\includes\Lab2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -101,6 +101,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\includes\Lab2\utmatrix.h" />
+    <ClInclude Include="..\matrix123.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>

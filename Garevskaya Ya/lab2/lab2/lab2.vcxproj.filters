@@ -23,5 +23,8 @@
     <ClInclude Include="..\..\..\includes\Lab2\utmatrix.h">
       <Filter>Исходные файлы</Filter>
     </ClInclude>
+    <ClInclude Include="..\matrix123.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
