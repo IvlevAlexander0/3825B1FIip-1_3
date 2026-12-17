@@ -2,11 +2,6 @@
 #include <string>
 #include "TPostfix.h"
 
-void clearInput() {
-    std::cin.clear();
-    std::cin.ignore(10000, '\n');
-}
-
 int main() {
 
     std::cout << "========== ARITHMETIC EXPRESSION EVALUATOR ==========\n";

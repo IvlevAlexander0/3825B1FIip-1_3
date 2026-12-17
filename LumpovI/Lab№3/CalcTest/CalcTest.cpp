@@ -20,6 +20,14 @@ TEST(TStackTest, Exceptions) {
     EXPECT_THROW(s.Top(), std::underflow_error);
 }
 
+TEST(TStackTest, TopReturnsReference) {
+    TStack<int> s;
+    s.Push(42);
+    const int& ref = s.Top();
+    EXPECT_EQ(ref, 42);
+    EXPECT_EQ(&ref, &s.Top());
+}
+
 // тесты для TPostfix
 TEST(TPostfixTest, SimpleTranslation) {
     TPostfix p("2 + 3");
@@ -122,5 +130,23 @@ TEST(TPostfixTest, ErrorEmptyParentheses) {
 
 TEST(TPostfixTest, ErrorMissingOperand) {
     TPostfix p("2 + * 3");
+    EXPECT_THROW(p.ToPostfix(), std::invalid_argument);
+}
+
+TEST(TPostfixTest, VariableStartingWithL) {
+    TPostfix p("lnx + 1");
+    p.SetVariable("lnx", 5.0);
+    p.ToPostfix();
+    EXPECT_EQ(p.GetPostfix(), "lnx 1 +");
+    EXPECT_DOUBLE_EQ(p.Calculate(), 6.0);
+}
+
+TEST(TPostfixTest, ErrorMultipleDots) {
+    TPostfix p("1.2.3 + 1");
+    EXPECT_THROW(p.ToPostfix(), std::invalid_argument);
+}
+
+TEST(TPostfixTest, ErrorTrailingDot) {
+    TPostfix p("1. + 2");
     EXPECT_THROW(p.ToPostfix(), std::invalid_argument);
 }

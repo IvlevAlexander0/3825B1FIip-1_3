@@ -40,23 +40,50 @@ void TPostfix::ToPostfix() {
             continue; 
         }
 
+        // обработка функции ln
+        if (c == 'l' && i + 1 < infix.length() && infix[i + 1] == 'n') {
+            bool isLnFunction = true;
+            if (i + 2 < infix.length()) {
+                char next = infix[i + 2];
+                if (std::isalpha(static_cast<unsigned char>(next))) {
+                    isLnFunction = false;
+                }
+            }
+
+            if (isLnFunction) {
+                stack.Push('L');
+                i++;
+                expectOperand = true;
+                continue;
+            }
+        }
+
         // обработка операндов
-        if (std::isdigit(static_cast<unsigned char>(c)) || (IsVariableStart(c) && c != 'l')) {
+        if (std::isdigit(static_cast<unsigned char>(c)) || IsVariableStart(c)) {
             std::string operand;
-            while (i < infix.length() && (std::isdigit(static_cast<unsigned char>(infix[i])) || infix[i] == '.' || IsVariableChar(infix[i]))) {
+            int dotCount = 0;
+            bool isNumber = std::isdigit(static_cast<unsigned char>(c));
+
+            while (i < infix.length() &&
+                (std::isdigit(static_cast<unsigned char>(infix[i])) ||
+                    infix[i] == '.' ||
+                    IsVariableChar(infix[i]))) {
+                if (infix[i] == '.') {
+                    ++dotCount;
+                    if (dotCount > 1) {
+                        throw std::invalid_argument("Error at pos " + std::to_string(i) + ": multiple dots in number");
+                    }
+                }
                 operand += infix[i++];
             }
             --i;
+
+            if (isNumber && !operand.empty() && operand.back() == '.') {
+                throw std::invalid_argument("Error: number cannot end with a dot");
+            }
+
             postfix += operand + " ";
             expectOperand = false;
-            continue;
-        }
-
-        // обработка функции ln
-        if (c == 'l' && i + 1 < infix.length() && infix[i + 1] == 'n') {
-            stack.Push('L');
-            i++;
-            expectOperand = true;
             continue;
         }
 

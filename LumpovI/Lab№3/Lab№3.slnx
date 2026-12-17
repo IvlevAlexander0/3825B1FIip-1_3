@@ -3,7 +3,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="CalcDemo/CalcDemo.vcxproj" />
-  <Project Path="CalcLib/CalcLib.vcxproj" />
-  <Project Path="CalcTest/CalcTest.vcxproj" />
+  <Project Path="CalcDemo/CalcDemo.vcxproj" Id="e3a1e66c-a98c-4eda-ad3f-6b849b191de8" />
+  <Project Path="CalcLib/CalcLib.vcxproj" Id="ac5329c3-2f5d-4f07-a4ce-11ad06bc9bce" />
+  <Project Path="CalcTest/CalcTest.vcxproj" Id="12ca2cf8-bc97-4f91-9caa-f5c062b71032" />
 </Solution>

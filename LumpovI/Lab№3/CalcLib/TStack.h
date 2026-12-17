@@ -61,7 +61,7 @@ public:
         return pMem[top--];
     }
 
-    T Top() const {
+    const T& Top() const {
         if (IsEmpty()) {
             throw std::underflow_error("Stack is empty");
         }
