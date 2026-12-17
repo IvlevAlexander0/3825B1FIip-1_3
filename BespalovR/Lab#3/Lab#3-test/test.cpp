@@ -115,7 +115,7 @@ TEST(TPostfixTest, ParenthesesChangeOrder) {
     EXPECT_EQ(p.GetPostfix(), "2 3 + 4 *");
     EXPECT_DOUBLE_EQ(p.Calculate(), 20.0);
 }
-
+//И. Лумпов
 TEST(TPostfixTest, NestedParentheses) {
     TPostfix p("((2+3)*(4-1))");
     ASSERT_TRUE(p.ToPostfix());
@@ -127,7 +127,7 @@ TEST(TPostfixTest, MixedPrecedenceOrder) {
     ASSERT_TRUE(p.ToPostfix());
     EXPECT_EQ(p.GetPostfix(), "a b c * + d e / -");
 }
-
+//И. Лумпов
 TEST(TPostfixTest, UnaryMinusAtStart) {
     TPostfix p("-5+3");
     ASSERT_TRUE(p.ToPostfix());
@@ -139,7 +139,7 @@ TEST(TPostfixTest, UnaryMinusBeforeMultiply) {
     ASSERT_TRUE(p.ToPostfix());
     EXPECT_DOUBLE_EQ(p.Calculate(), 6.0);
 }
-
+//И. Лумпов
 TEST(TPostfixTest, DoubleUnaryMinus) {
     TPostfix p("--5");
     ASSERT_TRUE(p.ToPostfix());
