@@ -94,14 +94,13 @@ void TPostfix::Validate() const {
                 i++;
                 continue;
             }
-            if (c == '-' || c == '+') {
+            if (c == '-') {
                 size_t j = i;
                 while (j > 0 && (infix_[j - 1] == ' ' || infix_[j - 1] == '\t')) j--;
                 bool allowedUnary = (j == 0) || (infix_[j - 1] == '(');
                 if (!allowedUnary) {
                     throw std::runtime_error(
-                        "Error: unary '" + std::string(1, c) +
-                        "' is allowed only at the beginning or after '(' at position " +
+                        "Error: unary '-' is allowed only at the beginning or after '(' at position " +
                         std::to_string(i));
                 }
                 i++;
@@ -128,6 +127,8 @@ void TPostfix::Validate() const {
 }
 
 void TPostfix::ToPostfix() {
+    Validate();
+
     postfix_.clear();
     variables_.clear();
 
@@ -186,7 +187,7 @@ void TPostfix::ToPostfix() {
         }
         else if (IsOperator(c)) {
             bool unary = false;
-            if (c == '-' || c == '+') {
+            if (c == '-') {
                 size_t j = i;
                 while (j > 0 && (infix_[j - 1] == ' ' || infix_[j - 1] == '\t')) j--;
                 if (j == 0 || infix_[j - 1] == '(') {
@@ -195,9 +196,7 @@ void TPostfix::ToPostfix() {
             }
 
             if (unary) {
-                if (c == '-') {
-                    ops.Push('~');
-                }
+                ops.Push('~');
             }
             else {
                 while (!ops.IsEmpty() && ops.Top() != '(' &&

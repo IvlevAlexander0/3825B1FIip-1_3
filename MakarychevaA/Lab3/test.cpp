@@ -34,23 +34,22 @@ TEST(PostfixTest, UnaryMinusAtStartAndAfterParen) {
 
 TEST(PostfixTest, UnaryMinusVariants) {
     TPostfix p1("-7");
-    TPostfix p4("+5 - 3");
     EXPECT_DOUBLE_EQ(p1.Calculate(), -7.0);
-    EXPECT_DOUBLE_EQ(p4.Calculate(), 2.0);
+    EXPECT_THROW(TPostfix("+5 - 3"), std::runtime_error);
 }
 
 TEST(PostfixTest, UnarySignOnlyAtStartOrAfterParen) {
-    EXPECT_THROW(TPostfix("2 * -3").Validate(), std::runtime_error);
-    EXPECT_THROW(TPostfix("2 + + 3").Validate(), std::runtime_error);
-    EXPECT_THROW(TPostfix("2 - -3").Validate(), std::runtime_error);
-    EXPECT_NO_THROW(TPostfix("2 * (-3)").Validate());
-    EXPECT_NO_THROW(TPostfix("(-5 + 1)").Validate());
+    EXPECT_THROW(TPostfix("2 * -3"), std::runtime_error);
+    EXPECT_THROW(TPostfix("2 + + 3"), std::runtime_error);
+    EXPECT_THROW(TPostfix("2 - -3"), std::runtime_error);
+    EXPECT_NO_THROW(TPostfix("2 * (-3)"));
+    EXPECT_NO_THROW(TPostfix("(-5 + 1)"));
 }
 
 TEST(PostfixTest, MultipleDotsInNumber) {
-    EXPECT_THROW(TPostfix("1.2.3 + 1").Validate(), std::runtime_error);
-    EXPECT_THROW(TPostfix(". + 1").Validate(), std::runtime_error);
-    EXPECT_NO_THROW(TPostfix("1.23 + 4.5").Validate());
+    EXPECT_THROW(TPostfix("1.2.3 + 1"), std::runtime_error);
+    EXPECT_THROW(TPostfix(". + 1"), std::runtime_error);
+    EXPECT_NO_THROW(TPostfix("1.23 + 4.5"));
 }
 
 TEST(PostfixTest, UnaryMinusBeforeVariable) {
@@ -129,16 +128,13 @@ TEST(PostfixTest, ExpOfVariable) {
 }
 
 TEST(PostfixTest, UnbalancedParens) {
-    TPostfix p1("(2 + 3");
-    TPostfix p2("2 + 3)");
-    EXPECT_THROW(p1.Validate(), std::runtime_error);
-    EXPECT_THROW(p2.Validate(), std::runtime_error);
+    EXPECT_THROW(TPostfix("(2 + 3"), std::runtime_error);
+    EXPECT_THROW(TPostfix("2 + 3)"), std::runtime_error);
 }
 
 TEST(PostfixTest, InvalidCharWithPosition) {
-    TPostfix p("2 + $3");
     try {
-        p.Validate();
+        TPostfix p("2 + $3");
         FAIL() << "Expected exception";
     }
     catch (const std::runtime_error& e) {
@@ -148,24 +144,18 @@ TEST(PostfixTest, InvalidCharWithPosition) {
 }
 
 TEST(PostfixTest, TrailingOperator) {
-    TPostfix p("2 + ");
-    EXPECT_THROW(p.Validate(), std::runtime_error);
+    EXPECT_THROW(TPostfix("2 + "), std::runtime_error);
 }
 
 TEST(PostfixTest, EmptyExpression) {
-    TPostfix p("");
-    EXPECT_THROW(p.Validate(), std::runtime_error);
+    EXPECT_THROW(TPostfix(""), std::runtime_error);
 }
 
 TEST(PostfixTest, OtherValidationErrors) {
-    TPostfix p1("* 2");
-    TPostfix p2("2 * / 3");
-    TPostfix p3("()");
-    TPostfix p4("exp 1");
-    EXPECT_THROW(p1.Validate(), std::runtime_error);
-    EXPECT_THROW(p2.Validate(), std::runtime_error);
-    EXPECT_THROW(p3.Validate(), std::runtime_error);
-    EXPECT_THROW(p4.Validate(), std::runtime_error);
+    EXPECT_THROW(TPostfix("* 2"), std::runtime_error);
+    EXPECT_THROW(TPostfix("2 * / 3"), std::runtime_error);
+    EXPECT_THROW(TPostfix("()"), std::runtime_error);
+    EXPECT_THROW(TPostfix("exp 1"), std::runtime_error);
 }
 
 TEST(StackTest, PushPopTopSizeClear) {
