@@ -11,11 +11,6 @@
 #include <iostream>
 #include "tstack.h"
 
-struct TParseError {
-    std::string message;
-    int pos;
-};
-
 class TPostfixError : public std::invalid_argument {
 private:
     int pos;
@@ -30,12 +25,10 @@ private:
     std::string infix;
     std::vector<std::string> tokens;
     std::vector<std::string> rpn;
-    std::vector<TParseError> errors;
 
-    struct LexToken {
-        std::string value;
+    struct StackItem {
+        std::string op;
         int pos;
-        int type;
     };
 
     static bool IsFunction(const std::string& s) {
@@ -71,7 +64,6 @@ private:
 
     void Tokenize() {
         tokens.clear();
-        errors.clear();
         int n = static_cast<int>(infix.size());
         int i = 0;
 
@@ -121,7 +113,7 @@ private:
             throw TPostfixError("Empty expression", 0);
         }
 
-        TStack<std::string> opStack(10000);
+        TStack<StackItem> opStack(10000);
         bool expectOperand = true;
         int lastEndPos = static_cast<int>(infix.size()) - 1;
 
@@ -148,14 +140,14 @@ private:
                 if (i + 1 >= n || tokens[i + 1] != "(") {
                     throw TPostfixError("Expected '(' after function", pos);
                 }
-                opStack.Push(tok);
+                opStack.Push({ tok, pos });
                 expectOperand = true;
             }
             else if (tok == "(") {
                 if (!expectOperand) {
                     throw TPostfixError("Missing operator before '('", pos);
                 }
-                opStack.Push(tok);
+                opStack.Push({ tok, pos });
                 expectOperand = true;
             }
             else if (tok == ")") {
@@ -163,34 +155,34 @@ private:
                     throw TPostfixError("Missing operand before ')'", pos);
                 }
                 bool foundOpen = false;
-                while (!opStack.IsEmpty() && opStack.Top() != "(") {
-                    rpn.push_back(opStack.Pop());
+                while (!opStack.IsEmpty() && opStack.Top().op != "(") {
+                    rpn.push_back(opStack.Pop().op);
                 }
-                if (!opStack.IsEmpty() && opStack.Top() == "(") {
+                if (!opStack.IsEmpty() && opStack.Top().op == "(") {
                     opStack.Pop();
                     foundOpen = true;
                 }
                 if (!foundOpen) {
                     throw TPostfixError("Unmatched ')'", pos);
                 }
-                if (!opStack.IsEmpty() && IsFunction(opStack.Top())) {
-                    rpn.push_back(opStack.Pop());
+                if (!opStack.IsEmpty() && IsFunction(opStack.Top().op)) {
+                    rpn.push_back(opStack.Pop().op);
                 }
                 expectOperand = false;
             }
             else if (IsOperator(tok)) {
                 if (tok == "-" && expectOperand) {
-                    opStack.Push("u-");
+                    opStack.Push({ "u-", pos });
                 }
                 else {
                     if (expectOperand) {
                         throw TPostfixError("Missing operand before operator '" + tok + "'", pos);
                     }
-                    while (!opStack.IsEmpty() && opStack.Top() != "(" &&
-                        Precedence(opStack.Top()) >= Precedence(tok)) {
-                        rpn.push_back(opStack.Pop());
+                    while (!opStack.IsEmpty() && opStack.Top().op != "(" &&
+                        Precedence(opStack.Top().op) >= Precedence(tok)) {
+                        rpn.push_back(opStack.Pop().op);
                     }
-                    opStack.Push(tok);
+                    opStack.Push({ tok, pos });
                     expectOperand = true;
                 }
             }
@@ -208,11 +200,11 @@ private:
         }
 
         while (!opStack.IsEmpty()) {
-            std::string top = opStack.Pop();
-            if (top == "(") {
-                throw TPostfixError("Unmatched '('", static_cast<int>(infix.find('(')));
+            StackItem top = opStack.Pop();
+            if (top.op == "(") {
+                throw TPostfixError("Unmatched '('", top.pos);
             }
-            rpn.push_back(top);
+            rpn.push_back(top.op);
         }
     }
 

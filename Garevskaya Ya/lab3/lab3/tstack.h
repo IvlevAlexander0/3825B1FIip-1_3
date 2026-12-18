@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdexcept>
+#include <new>
 #include <utility>
 
 const int MAX_STACK_SIZE = 100000000;
@@ -40,14 +41,20 @@ TStack<ValType>::TStack(int maxSize) {
     }
     Size = 0;
     Capacity = maxSize;
-    pData = new ValType[Capacity];
+    pData = new (std::nothrow) ValType[Capacity];
+    if (Capacity > 0 && pData == nullptr) {
+        throw std::bad_alloc();
+    }
 }
 
 template <class ValType>
 TStack<ValType>::TStack(const TStack& st) {
     Size = st.Size;
     Capacity = st.Capacity;
-    pData = new ValType[Capacity];
+    pData = new (std::nothrow) ValType[Capacity];
+    if (Capacity > 0 && pData == nullptr) {
+        throw std::bad_alloc();
+    }
     for (int i = 0; i < Size; ++i) {
         pData[i] = st.pData[i];
     }
@@ -64,7 +71,10 @@ TStack<ValType>& TStack<ValType>::operator=(const TStack& st) {
 
     ValType* newPtr = pData;
     if (Capacity != st.Capacity) {
-        newPtr = new ValType[st.Capacity];
+        newPtr = new (std::nothrow) ValType[st.Capacity];
+        if (st.Capacity > 0 && newPtr == nullptr) {
+            throw std::bad_alloc();
+        }
     }
 
     for (int i = 0; i < st.Size; ++i) {

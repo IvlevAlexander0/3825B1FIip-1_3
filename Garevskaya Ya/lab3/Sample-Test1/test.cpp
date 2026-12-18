@@ -101,6 +101,26 @@ TEST(TPostfixTest, SyntaxErrors) {
     EXPECT_THROW(TPostfix("1.2.3 + 1").GetPostfix(), TPostfixError);
 }
 
+TEST(TPostfixTest, UnmatchedParenthesisPosition) {
+    try {
+        TPostfix pf("(1 + (2 * 3)");
+        pf.GetPostfix();
+        FAIL() << "Expected TPostfixError";
+    }
+    catch (const TPostfixError& e) {
+        EXPECT_EQ(e.GetPos(), 5);
+    }
+
+    try {
+        TPostfix pf2("1 + 2)");
+        pf2.GetPostfix();
+        FAIL() << "Expected TPostfixError";
+    }
+    catch (const TPostfixError& e) {
+        EXPECT_EQ(e.GetPos(), 5);
+    }
+}
+
 TEST(TPostfixTest, MathErrors) {
     TPostfix p1("1 / (2 - 2)");
     EXPECT_THROW(p1.Calculate(), std::domain_error);
