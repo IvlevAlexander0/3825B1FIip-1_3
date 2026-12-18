@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{9CF3771B-F815-46AB-AB97-227563044151}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <IntDir>$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
+    <GoogleTestId>Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn</GoogleTestId>
+    <GoogleTestPackage>$(GoogleTestId).1.8.1.8</GoogleTestPackage>
+    <GoogleTestDir>$(MSBuildProjectDirectory)\packages\$(GoogleTestPackage)</GoogleTestDir>
+    <GoogleTestLib>$(GoogleTestDir)\lib\native\v140\windesktop\msvcstl\static\rt-dyn\$(Platform)\$(Configuration)</GoogleTestLib>
+    <DebugSuffix Condition="'$(Configuration)'=='Debug'">d</DebugSuffix>
+  </PropertyGroup>
+  <ItemGroup>
+    <BundledGoogleTest Include="$(VSInstallDir)Common7\IDE\Extensions\*\Packages\$(GoogleTestPackage).nupkg" />
+  </ItemGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level3</WarningLevel>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <AdditionalIncludeDirectories>$(GoogleTestDir)\build\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation Condition="'$(Configuration)'=='Release'">false</GenerateDebugInformation>
+      <AdditionalDependencies>$(GoogleTestLib)\gtest$(DebugSuffix).lib;$(GoogleTestLib)\gtest_main$(DebugSuffix).lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="tstack.h" />
+    <ClInclude Include="tpostfix.h" />
+    <ClCompile Include="test_tstack.cpp" />
+    <ClCompile Include="test_tpostfix.cpp" />
+    <ClCompile Include="tpostfix.cpp" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="PrepareGoogleTest" BeforeTargets="PrepareForBuild" Condition="!Exists('$(GoogleTestLib)\gtest$(DebugSuffix).lib')">
+    <Error Condition="'@(BundledGoogleTest)' == ''" Text="Restore NuGet packages for Lab3.slnx or install the Google Test component in Visual Studio." />
+    <Unzip SourceFiles="@(BundledGoogleTest)" DestinationFolder="$(GoogleTestDir)" />
+  </Target>
+  <Target Name="GoogleTestSymbols" BeforeTargets="Link" Condition="'$(Configuration)'=='Debug' and Exists('$(GoogleTestLib)\gtest.pdb') and Exists('$(GoogleTestLib)\gtest_main.pdb')">
+    <Copy SourceFiles="$(GoogleTestLib)\gtest.pdb;$(GoogleTestLib)\gtest_main.pdb"
+          DestinationFiles="$(OutDir)gtestd.pdb;$(OutDir)gtest_maind.pdb" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
