@@ -35,6 +35,22 @@ TEST(TPostfixTest, UnaryMinus) {
     EXPECT_DOUBLE_EQ(20, p.Calculate());
 }
 
+TEST(TPostfixTest, UnaryMinusAfterOperator) {
+    TPostfix p("2*-5");
+    EXPECT_EQ("2 5 ~ *", p.GetPostfix());
+    EXPECT_DOUBLE_EQ(-10, p.Calculate());
+    EXPECT_DOUBLE_EQ(-4, TPostfix("8 / -2").Calculate());
+    EXPECT_DOUBLE_EQ(-1, TPostfix("2+-3").Calculate());
+    EXPECT_DOUBLE_EQ(7, TPostfix("5--2").Calculate());
+}
+
+TEST(TPostfixTest, UnaryMinusPriority) {
+    TPostfix p("1+2*-(3+4)");
+    EXPECT_EQ("1 2 3 4 + ~ * +", p.GetPostfix());
+    EXPECT_DOUBLE_EQ(-13, p.Calculate());
+    EXPECT_DOUBLE_EQ(-2, TPostfix("2*-exp(0)").Calculate());
+}
+
 TEST(TPostfixTest, Exponential) {
     TPostfix p("-exp (-1) + exp(0)");
     EXPECT_EQ("1 ~ exp ~ 0 exp +", p.GetPostfix());
@@ -97,7 +113,8 @@ TEST(TPostfixTest, MissingOperator) {
 
 TEST(TPostfixTest, MissingOperand) {
     CheckError("*2", "Нет операнда перед операцией, позиция 1");
-    CheckError("2*-3", "Нет операнда перед операцией, позиция 3");
+    CheckError("2*+3", "Нет операнда перед операцией, позиция 3");
+    CheckError("2*-", "Нет операнда после операции, позиция 3");
     CheckError("4 +  ", "Нет операнда после операции, позиция 3");
     CheckError("(1+)", "Перед скобкой нет операнда, позиция 4");
 }

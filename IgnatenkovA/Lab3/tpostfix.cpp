@@ -138,7 +138,7 @@ void TPostfix::ToPostfix() {
         }
         else if (c == '+' || c == '-' || c == '*' || c == '/') {
             if (needOperand) {
-                if (c != '-' || (last >= 0 && infix[last] != '('))
+                if (c != '-')
                     Error("Нет операнда перед операцией", i);
                 ops.Push({'~', i});
             }
@@ -198,11 +198,18 @@ double TPostfix::Calculate(istream& input, ostream& output) const {
     string token;
     while (stream >> token) {
         double result;
-        if (token == "exp")
-            result = exp(values.Pop());
-        else if (token == "~")
-            result = -values.Pop();
+        if (token == "exp" || token == "~") {
+            if (values.IsEmpty())
+                throw invalid_argument("Нет аргумента для " + token);
+            double a = values.Pop();
+            if (token == "exp")
+                result = exp(a);
+            else
+                result = -a;
+        }
         else if (token.size() == 1 && Priority(token[0]) > 0) {
+            if (values.GetSize() < 2)
+                throw invalid_argument("Недостаточно операндов для " + token);
             double b = values.Pop();
             double a = values.Pop();
             result = ApplyOperation(token[0], a, b);
@@ -230,5 +237,7 @@ double TPostfix::Calculate(istream& input, ostream& output) const {
             throw overflow_error("Переполнение при вычислении");
         values.Push(result);
     }
+    if (values.GetSize() != 1)
+        throw invalid_argument("Некорректное выражение: ожидался один результат");
     return values.Pop();
 }
