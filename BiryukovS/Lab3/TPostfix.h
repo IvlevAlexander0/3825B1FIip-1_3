@@ -56,31 +56,6 @@ private:
         return -1;
     }
 
-    string parsenumber(int& i) const {
-        int n = (int)infix.size();
-        string lit;
-        bool hassep = false;
-        while (i < n) {
-            char c = infix[i];
-            if (c >= '0' && c <= '9') {
-                lit += c;
-                ++i;
-            }
-            else if (c == '.' || c == ',') {
-                if (hassep) {
-                    throw std::invalid_argument("pos " + std::to_string(i) + ": repeated separator in number");
-                }
-                hassep = true;
-                lit += '.';
-                ++i;
-            }
-            else {
-                break;
-            }
-        }
-        return lit;
-    }
-
 public:
     TPostfix() : infix("") {}
 
@@ -147,7 +122,26 @@ public:
                 if (!expectoperand) {
                     throw std::invalid_argument("pos " + std::to_string(i) + ": extra operand");
                 }
-                string lit = parsenumber(i);
+                string lit;
+                bool hassep = false;
+                while (i < n) {
+                    char ch = infix[i];
+                    if (ch >= '0' && ch <= '9') {
+                        lit += ch;
+                        ++i;
+                    }
+                    else if (ch == '.' || ch == ',') {
+                        if (hassep) {
+                            throw std::invalid_argument("pos " + std::to_string(i) + ": repeated separator in number");
+                        }
+                        hassep = true;
+                        lit += '.';
+                        ++i;
+                    }
+                    else {
+                        break;
+                    }
+                }
                 postfix.push_back(lit);
                 expectoperand = false;
                 continue;

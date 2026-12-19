@@ -21,7 +21,7 @@ public:
 
     Stack(const Stack& st) : size(st.size), top(st.top), pmem(nullptr) {
         if (size > 0) {
-            pmem = new valtype[size];
+            pmem = new valtype[size]();
             for (int i = 0; i < size; ++i) {
                 pmem[i] = st.pmem[i];
             }
@@ -84,7 +84,7 @@ public:
         }
         valtype* temp = nullptr;
         if (st.size > 0) {
-            temp = new valtype[st.size];
+            temp = new valtype[st.size]();
             for (int i = 0; i < st.size; ++i) {
                 temp[i] = st.pmem[i];
             }
