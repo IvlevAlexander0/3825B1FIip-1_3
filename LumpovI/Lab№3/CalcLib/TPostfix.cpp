@@ -49,8 +49,10 @@ void TPostfix::ToPostfix() {
                     isLnFunction = false;
                 }
             }
-
             if (isLnFunction) {
+                if (!expectOperand) {
+                    throw std::invalid_argument("Error at pos " + std::to_string(i) + ": missing operator before 'ln'");
+                }
                 stack.Push('L');
                 i++;
                 expectOperand = true;
@@ -60,15 +62,21 @@ void TPostfix::ToPostfix() {
 
         // обработка операндов
         if (std::isdigit(static_cast<unsigned char>(c)) || IsVariableStart(c)) {
+            if (!expectOperand) {
+                throw std::invalid_argument("Error at pos " + std::to_string(i) + ": missing operator between operands");
+            }
+
             std::string operand;
             int dotCount = 0;
             bool isNumber = std::isdigit(static_cast<unsigned char>(c));
 
             while (i < infix.length() &&
                 (std::isdigit(static_cast<unsigned char>(infix[i])) ||
-                    infix[i] == '.' ||
-                    IsVariableChar(infix[i]))) {
+                    infix[i] == '.' || IsVariableChar(infix[i]))) {
                 if (infix[i] == '.') {
+                    if (!isNumber) {
+                        throw std::invalid_argument("Error at pos " + std::to_string(i) + ": dot in variable name");
+                    }
                     ++dotCount;
                     if (dotCount > 1) {
                         throw std::invalid_argument("Error at pos " + std::to_string(i) + ": multiple dots in number");
@@ -89,8 +97,12 @@ void TPostfix::ToPostfix() {
 
         // скобки
         if (c == '(') {
+            if (!expectOperand) {
+                throw std::invalid_argument("Error at pos " + std::to_string(i) + ": missing operator before '('");
+            }
             stack.Push(c);
             expectOperand = true;
+            continue;
         }
         else if (c == ')') {
             if (expectOperand) throw std::invalid_argument("Error at pos " + std::to_string(i) + ": empty parentheses");
