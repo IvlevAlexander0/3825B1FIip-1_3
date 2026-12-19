@@ -142,6 +142,9 @@ public:
                         break;
                     }
                 }
+                if (lit.empty() || lit == ".") {
+                    throw std::invalid_argument("pos " + std::to_string(start) + ": invalid number format");
+                }
                 postfix.push_back(lit);
                 expectoperand = false;
                 continue;
