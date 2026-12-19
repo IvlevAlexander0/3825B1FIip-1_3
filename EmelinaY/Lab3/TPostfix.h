@@ -104,6 +104,8 @@ private:
         size_t len = source.length();
         short parBalance = 0;
         bool expectOp = true;
+        size_t lastOpPos = 0;
+        size_t lastOpenParPos = 0;
         for (size_t i = 0; i < len; ) {
             if (source[i] == ' ') {
                 i++;
@@ -165,6 +167,7 @@ private:
                 else {
                     expectOp = true;
                 }
+                lastOpPos = i;
                 i++;
             }
             else if (source[i] == '(') {
@@ -172,6 +175,7 @@ private:
                     throw std::invalid_argument("Missing operator before '(' at pos " + std::to_string(i));
                 }
                 parBalance++;
+                lastOpenParPos = i;
                 i++;
             }
             else if (source[i] == ')') {
@@ -191,10 +195,10 @@ private:
         }
 
         if (expectOp && !source.empty()) {
-            throw std::invalid_argument("Expression ends with operator at pos " + std::to_string(len - 1));
+            throw std::invalid_argument("Expression ends with operator at pos " + std::to_string(lastOpPos));
         }
         if (parBalance != 0) {
-            throw std::invalid_argument("Unmatched '(' at pos " + std::to_string(len - 1));
+            throw std::invalid_argument("Unmatched '(' at pos " + std::to_string(lastOpenParPos));
         }
     }
 
@@ -297,6 +301,8 @@ public:
                 std::cout << "Enter value for variable '" << varNames[i] << "': ";
                 double val;
                 if (!(std::cin >> val)) {
+                    std::cin.clear();
+                    std::cin.ignore(1000, '\n');
                     throw std::invalid_argument("Invalid input for variable " + varNames[i]);
                 }
                 varValues[i] = val;
@@ -321,7 +327,12 @@ public:
             const std::string& token = postfix[i];
 
             if (IsDigit(token[0]) || token[0] == '.') {
-                stack.Push(std::stod(token));
+                try {
+                    stack.Push(std::stod(token));
+                }
+                catch (const std::exception&) {
+                    throw std::invalid_argument("Invalid number: " + token);
+                }
             }
             else if (token == "neg") {
                 if (stack.IsEmpty()) {
