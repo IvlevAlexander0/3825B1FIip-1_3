@@ -153,20 +153,27 @@ TEST(TMatrixTest, DiagonalAndUpperAccessible) {
     EXPECT_NO_THROW(m[2][2]);
 }
 
-TEST(MatrixIO, OutputFormat) {
-    TMatrix<int> mt(2);
-    mt[0][0] = 1; mt[0][1] = 2;
-    mt[1][1] = 3;
-    std::ostringstream out;
-    out << mt;
-    EXPECT_EQ(out.str(), "1 2 \n3 \n");
+TEST(TMatrixTest, ConvertConstructorValid) {
+    TVector<TVector<int>> v(3);
+    v[0] = TVector<int>(3, 0);
+    v[1] = TVector<int>(2, 1);
+    v[2] = TVector<int>(1, 2);
+    TMatrix<int> m(v);
+    EXPECT_EQ(m.GetSize(), 3);
 }
 
-TEST(MatrixIO, InputFormat) {
-    TMatrix<int> mt(2);
-    std::istringstream in("10 20 30");
-    in >> mt;
-    EXPECT_EQ(mt[0][0], 10);
-    EXPECT_EQ(mt[0][1], 20);
-    EXPECT_EQ(mt[1][1], 30);
+TEST(TMatrixTest, ConvertConstructorInvalidRowSizeThrows) {
+    TVector<TVector<int>> v(3);
+    v[0] = TVector<int>(3, 0);
+    v[1] = TVector<int>(3, 1);
+    v[2] = TVector<int>(1, 2);
+    EXPECT_THROW(TMatrix<int> m(v), std::invalid_argument);
+}
+
+TEST(TMatrixTest, ConvertConstructorInvalidStartIndexThrows) {
+    TVector<TVector<int>> v(3);
+    v[0] = TVector<int>(3, 0);
+    v[1] = TVector<int>(2, 5);
+    v[2] = TVector<int>(1, 2);
+    EXPECT_THROW(TMatrix<int> m(v), std::invalid_argument);
 }

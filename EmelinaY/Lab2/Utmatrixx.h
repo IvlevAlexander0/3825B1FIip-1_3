@@ -3,10 +3,11 @@
 #include <stdexcept>
 #include <iostream>
 
-inline void ValidateMatrixSize(int s) {
+inline int ValidateMatrixSize(int s) {
     if (s < 0 || s > MAX_MATRIX_SIZE) {
         throw std::invalid_argument("Invalid matrix size");
     }
+    return s;
 }
 
 template <class ValType>
@@ -168,8 +169,7 @@ ValType TVector<ValType>::operator*(const TVector& v) const {
 }
 
 template <class ValType>
-TMatrix<ValType>::TMatrix(int s) : TVector<TVector<ValType>>(s) {
-    ValidateMatrixSize(s);
+TMatrix<ValType>::TMatrix(int s) : TVector<TVector<ValType>>(ValidateMatrixSize(s)) {
     for (int i = 0; i < this->GetSize(); ++i) {
         this->pVector[i] = TVector<ValType>(this->GetSize() - i, i);
     }
@@ -179,7 +179,20 @@ template <class ValType>
 TMatrix<ValType>::TMatrix(const TMatrix& mt) : TVector<TVector<ValType>>(mt) {}
 
 template <class ValType>
-TMatrix<ValType>::TMatrix(const TVector<TVector<ValType>>& mt) : TVector<TVector<ValType>>(mt) {}
+TMatrix<ValType>::TMatrix(const TVector<TVector<ValType>>& mt) : TVector<TVector<ValType>>(mt) {
+    int n = this->GetSize();
+    if (n < 0 || n > MAX_MATRIX_SIZE) {
+        throw std::invalid_argument("Invalid matrix size");
+    }
+    for (int i = 0; i < n; ++i) {
+        if (this->pVector[i].GetSize() != n - i) {
+            throw std::invalid_argument("Invalid row size in matrix");
+        }
+        if (this->pVector[i].GetStartIndex() != i) {
+            throw std::invalid_argument("Invalid row start index in matrix");
+        }
+    }
+}
 
 template <class ValType>
 bool TMatrix<ValType>::operator==(const TMatrix& mt) const {
