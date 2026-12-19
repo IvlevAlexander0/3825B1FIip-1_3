@@ -63,7 +63,8 @@ void TPostfix::ToPostfix() {
         // обработка операндов
         if (std::isdigit(static_cast<unsigned char>(c)) || IsVariableStart(c)) {
             if (!expectOperand) {
-                throw std::invalid_argument("Error at pos " + std::to_string(i) + ": missing operator between operands");
+                throw std::invalid_argument("Error at pos " + std::to_string(i) +
+                    ": missing operator between operands");
             }
 
             std::string operand;
@@ -73,6 +74,9 @@ void TPostfix::ToPostfix() {
             while (i < infix.length() &&
                 (std::isdigit(static_cast<unsigned char>(infix[i])) ||
                     infix[i] == '.' || IsVariableChar(infix[i]))) {
+                if (isNumber && IsVariableStart(infix[i])) {
+                    throw std::invalid_argument("Error at pos " + std::to_string(i) + ": letter inside number");
+                }
                 if (infix[i] == '.') {
                     if (!isNumber) {
                         throw std::invalid_argument("Error at pos " + std::to_string(i) + ": dot in variable name");
@@ -87,14 +91,14 @@ void TPostfix::ToPostfix() {
             --i;
 
             if (isNumber && !operand.empty() && operand.back() == '.') {
-                throw std::invalid_argument("Error: number cannot end with a dot");
+                throw std::invalid_argument("Error at pos " + std::to_string(i) + ": number cannot end with a dot");
             }
 
             postfix += operand + " ";
             expectOperand = false;
             continue;
         }
-
+            
         // скобки
         if (c == '(') {
             if (!expectOperand) {
@@ -113,7 +117,7 @@ void TPostfix::ToPostfix() {
                 postfix += top;
                 postfix += " ";
             }
-            if (!found) throw std::invalid_argument("Error: mismatched parentheses");
+            if (!found) throw std::invalid_argument("Error at pos " + std::to_string(i) + ": mismatched parentheses");
             if (!stack.IsEmpty() && stack.Top() == 'L') {
                 postfix += "ln ";
                 stack.Pop();
@@ -143,11 +147,13 @@ void TPostfix::ToPostfix() {
         }
     }
 
-    if (expectOperand && !infix.empty()) throw std::invalid_argument("Error: expression ends unexpectedly");
+    if (expectOperand && !infix.empty()) {
+        throw std::invalid_argument("Error at pos " + std::to_string(infix.length()) + ": expression ends unexpectedly");
+    }
 
     while (!stack.IsEmpty()) {
         char top = stack.Pop();
-        if (top == '(') throw std::invalid_argument("Error: mismatched parentheses");
+        if (top == '(') throw std::invalid_argument("Error at pos " + std::to_string(infix.length()) + ": mismatched parentheses");
         if (top == 'L') postfix += "ln ";
         else {
             postfix += top;
