@@ -9,7 +9,7 @@ TMatrix<ValType>::TMatrix(int s) : TVector<TVector<ValType>>(s, 0) {
         throw std::out_of_range("TMatrix: invalid size");
     }
     for (int i = 0; i < s; ++i) {
-        (*this)[i] = TVector<ValType>(s - i, i);
+        (*this)[i] = TVector<ValType>(s, i);
     }
 }
 

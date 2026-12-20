@@ -16,7 +16,7 @@ TEST(TVector, create_and_access) {
 }
 
 TEST(TVector, create_with_start_index) {
-    TVector<int> v(4, 3);
+    TVector<int> v(7, 3);
     v[3] = 100;
     v[6] = 600;
     EXPECT_EQ(v[3], 100);
@@ -123,7 +123,7 @@ TEST(TVector, empty_vector) {
 }
 
 TEST(TVector, boundary_access) {
-    TVector<int> v(3, 2);
+    TVector<int> v(5, 2);
     v[2] = 1;
     v[4] = 3;
     EXPECT_EQ(v[2], 1);
@@ -148,7 +148,7 @@ TEST(TVector, throw_access_out_of_range) {
 }
 
 TEST(TVector, throw_access_below_start_index) {
-    TVector<int> v(3, 5);
+    TVector<int> v(8, 5);
     EXPECT_THROW(v[4], std::out_of_range);
     EXPECT_THROW(v[0], std::out_of_range);
 }

@@ -3,8 +3,8 @@
 #include <stdexcept>
 
 template <class ValType>
-TVector<ValType>::TVector(int s, int si) : Size(s), StartIndex(si), pVector(nullptr) {
-    if (s < 0 || si < 0 || s > MAX_VECTOR_SIZE || si > MAX_VECTOR_SIZE - s) {
+TVector<ValType>::TVector(int s, int si) : Size(s - si), StartIndex(si), pVector(nullptr) {
+    if (s < 0 || si < 0 ||s < si || s > MAX_VECTOR_SIZE || si > MAX_VECTOR_SIZE - s) {
         throw std::out_of_range("TVector: invalid size or start index");
     }
     if (Size > 0) {
@@ -88,7 +88,7 @@ TVector<ValType>& TVector<ValType>::operator=(const TVector& v) {
 
 template <class ValType>
 TVector<ValType> TVector<ValType>::operator+(const ValType& val) const {
-    TVector result(Size, StartIndex);
+    TVector result(Size + StartIndex, StartIndex);
     for (int i = 0; i < Size; ++i) {
         result.pVector[i] = pVector[i] + val;
     }
@@ -97,7 +97,7 @@ TVector<ValType> TVector<ValType>::operator+(const ValType& val) const {
 
 template <class ValType>
 TVector<ValType> TVector<ValType>::operator-(const ValType& val) const {
-    TVector result(Size, StartIndex);
+    TVector result(Size + StartIndex, StartIndex);
     for (int i = 0; i < Size; ++i) {
         result.pVector[i] = pVector[i] - val;
     }
@@ -106,7 +106,7 @@ TVector<ValType> TVector<ValType>::operator-(const ValType& val) const {
 
 template <class ValType>
 TVector<ValType> TVector<ValType>::operator*(const ValType& val) const {
-    TVector result(Size, StartIndex);
+    TVector result(Size + StartIndex, StartIndex);
     for (int i = 0; i < Size; ++i) {
         result.pVector[i] = pVector[i] * val;
     }
@@ -118,7 +118,7 @@ TVector<ValType> TVector<ValType>::operator+(const TVector& v) const {
     if (Size != v.Size || StartIndex != v.StartIndex) {
         throw std::invalid_argument("TVector::operator+: incompatible operands");
     }
-    TVector result(Size, StartIndex);
+    TVector result(Size + StartIndex, StartIndex);
     for (int i = 0; i < Size; ++i) {
         result.pVector[i] = pVector[i] + v.pVector[i];
     }
@@ -130,7 +130,7 @@ TVector<ValType> TVector<ValType>::operator-(const TVector& v) const {
     if (Size != v.Size || StartIndex != v.StartIndex) {
         throw std::invalid_argument("TVector::operator-: incompatible operands");
     }
-    TVector result(Size, StartIndex);
+    TVector result(Size + StartIndex, StartIndex);
     for (int i = 0; i < Size; ++i) {
         result.pVector[i] = pVector[i] - v.pVector[i];
     }
