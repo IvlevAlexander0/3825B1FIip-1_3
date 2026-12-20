@@ -39,6 +39,7 @@ TEST(Stack, throws) {
     Stack<int> st(1);
     st.push(1);
     EXPECT_THROW(st.push(2), std::out_of_range);
+    st.pop();
     EXPECT_THROW(st.pop(), std::out_of_range);
 }
 

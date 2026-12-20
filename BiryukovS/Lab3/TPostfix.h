@@ -104,7 +104,7 @@ public:
             throw std::invalid_argument("empty expression");
         }
 
-        TStack<string> ops(maxstacksize);
+        Stack<string> ops(maxstacksize);
         int n = (int)infix.size();
         int i = 0;
         bool expectoperand = true;
@@ -122,6 +122,7 @@ public:
                 if (!expectoperand) {
                     throw std::invalid_argument("pos " + std::to_string(i) + ": extra operand");
                 }
+                int start = i;
                 string lit;
                 bool hassep = false;
                 while (i < n) {
@@ -248,7 +249,7 @@ public:
         if (postfix.empty()) {
             throw std::runtime_error("postfix is not built");
         }
-        TStack<double> st(maxstacksize);
+        Stack<double> st(maxstacksize);
         for (int i = 0; i < (int)postfix.size(); ++i) {
             const string& lit = postfix[i];
             if (isoperand(lit)) {
