@@ -68,7 +68,7 @@ TEST(TVector, equality) {
 TEST(TVector, equality_requires_same_start_index) {
     TVector<int> a(2, 0);
     a[0] = 1; a[1] = 2;
-    TVector<int> b(2, 5);
+    TVector<int> b(7, 5);
     b[5] = 1; b[6] = 2;
     EXPECT_TRUE(a != b);
 }
@@ -113,13 +113,12 @@ TEST(TVector, dot_product) {
 TEST(TVector, empty_vector) {
     TVector<int> v(0, 0);
     EXPECT_EQ(v.GetSize(), 0);
-    TVector<int> v2(0, 7);
-    EXPECT_EQ(v2.GetSize(), 0);
-    EXPECT_EQ(v2.GetStartIndex(), 7);
-    EXPECT_THROW(v + v2, std::invalid_argument);
+    EXPECT_THROW(TVector<int>(0, 7), std::out_of_range);
     TVector<int> m = v * 5;
     EXPECT_EQ(m.GetSize(), 0);
-    EXPECT_THROW(v * v2, std::invalid_argument);
+    TVector<int> s = v + v;
+    EXPECT_EQ(s.GetSize(), 0);
+    EXPECT_EQ(v * v, 0);
 }
 
 TEST(TVector, boundary_access) {
@@ -163,7 +162,7 @@ TEST(TVector, throw_incompatible_sizes) {
 
 TEST(TVector, throw_incompatible_start_index) {
     TVector<int> a(3, 0);
-    TVector<int> b(3, 5);
+    TVector<int> b(8, 5);
     EXPECT_THROW(a + b, std::invalid_argument);
     EXPECT_THROW(a - b, std::invalid_argument);
     EXPECT_THROW(a * b, std::invalid_argument);
@@ -280,8 +279,8 @@ TEST(TMatrix, empty_matrix) {
 TEST(TMatrixConversion, valid_vector_of_vectors) {
     TVector<TVector<int>> vv(3, 0);
     vv[0] = TVector<int>(3, 0);
-    vv[1] = TVector<int>(2, 1);
-    vv[2] = TVector<int>(1, 2);
+    vv[1] = TVector<int>(3, 1);
+    vv[2] = TVector<int>(3, 2);
     TMatrix<int> m(vv);
     EXPECT_EQ(m.GetSize(), 3);
     EXPECT_EQ(m[0].GetSize(), 3);
