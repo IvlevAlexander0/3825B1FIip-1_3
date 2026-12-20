@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "../lab1/include/tbitfield.h"
+#include "../../../includes/Lab1/tbitfield.h"
 #include <vector>
 
 using std::vector;
@@ -28,7 +28,7 @@ TEST(BitFieldConstructors, CopyConstructor) {
 	bf.SetBit(32);
 	checker[32] = 1;
 	TBitField bf_copy(bf);
-	
+
 	EXPECT_EQ(bf_copy.GetLength(), bf.GetLength());
 	expectEqVec(bf_copy, checker);
 }
@@ -66,7 +66,7 @@ TEST(BitFieldOperators, Equality) {
 	TBitField bf1(42);
 	TBitField bf2(42);
 	TBitField another_size_bf(12);
-	
+
 	EXPECT_TRUE(bf1 == bf1);
 	EXPECT_FALSE(bf1 == another_size_bf);
 

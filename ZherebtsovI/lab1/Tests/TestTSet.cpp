@@ -1,6 +1,6 @@
 #include "pch.h"
-#include "../lab1/include/tset.h"
 #include <vector>
+#include "../../../includes/Lab1/tset.h"
 
 using std::vector;
 
@@ -40,8 +40,8 @@ TEST(SetConstructors, BitFieldConstructor) {
 	TSet set(bf);
 
 	EXPECT_EQ(set.GetMaxPower(), bf.GetLength());
-	
-	for (size_t i = 0; i < len; ++len) {
+
+	for (size_t i = 0; i < len; ++i) {
 		ASSERT_EQ(set.IsMember(i), bf.GetBit(i));
 	}
 }

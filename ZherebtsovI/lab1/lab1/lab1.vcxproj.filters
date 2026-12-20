@@ -15,15 +15,18 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
+    <ClCompile Include="tbitfield.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="tset.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\tbitfield.h">
+    <ClInclude Include="..\..\..\includes\Lab1\tset.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="include\tset.h">
+    <ClInclude Include="..\..\..\includes\Lab1\tbitfield.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>
